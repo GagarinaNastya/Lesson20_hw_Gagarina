@@ -1,0 +1,549 @@
+{
+	"info": {
+		"_postman_id": "84db4ffb-3bd6-45b8-9f61-1190751b1c50",
+		"name": "Lesson_18_hw_Gagarina FIX",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "49439746",
+		"_collection_link": "https://gagarina-nastya-8986382.postman.co/workspace/Nastya-Gagarina's-Workspace~33e0fad4-1d39-4b16-8f51-07ce0bfba32c/collection/49439746-84db4ffb-3bd6-45b8-9f61-1190751b1c50?action=share&source=collection_link&creator=49439746"
+	},
+	"item": [
+		{
+			"name": "User creation with valid data",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"const requestData = pm.response.json();",
+							"const responseData = pm.response.json();",
+							"",
+							"pm.collectionVariables.set(\"userId\", requestData.id);",
+							"pm.collectionVariables.set(\"city\", requestData.city);",
+							"",
+							"var jsonData = pm.response.json();",
+							"",
+							"pm.test(\"User ID and City variable set correct\", function () {",
+							"    var expectedId = pm.collectionVariables.get('userId');",
+							"    var expectedCity = pm.collectionVariables.get('city');",
+							"    pm.expect(responseData.id).to.eql(expectedId);",
+							"    pm.expect(responseData.city).to.eql(expectedCity);",
+							"});",
+							"",
+							"pm.test(\"Name is correct in response\", function () { pm.expect(responseData.name).to.eql(requestData.name); });"
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"name\": \"{{userName}}\",\n    \"age\": 1,\n    \"gender\": \"female\",\n    \"city\": \"Kyiv\"\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{baseUrl}}",
+					"host": [
+						"{{baseUrl}}"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Find user by existing ID",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 200 OK\", function () {\t\t",
+							"pm.response.to.have.status(200);});",
+							"",
+							"const responseData = pm.response.json();",
+							"const MIN_AGE = 1;",
+							"const MAX_AGE = 100;",
+							"pm.test(\"Age is within the required range (1 to 100)\", function () {",
+							"    pm.expect(responseData.age).to.be.a('number');",
+							"    pm.expect(responseData.age).to.be.within(MIN_AGE, MAX_AGE);",
+							"});"
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				}
+			],
+			"protocolProfileBehavior": {
+				"disableBodyPruning": true
+			},
+			"request": {
+				"method": "GET",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "https://em.staging.api.onereach.ai/http/1b3bebb7-e882-4f1e-a74b-ee381bfa69d6/users?id={{userId}}",
+					"protocol": "https",
+					"host": [
+						"em",
+						"staging",
+						"api",
+						"onereach",
+						"ai"
+					],
+					"path": [
+						"http",
+						"1b3bebb7-e882-4f1e-a74b-ee381bfa69d6",
+						"users"
+					],
+					"query": [
+						{
+							"key": "id",
+							"value": "{{userId}}"
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Partitial update of a user record with valid data",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 200 OK for successful update\", function () {\t\t",
+							"pm.response.to.have.status(200);});",
+							"",
+							"const responseData = pm.response.json();",
+							"pm.test(\"Updated Name reflect the PATCH request\", function () {",
+							"    pm.expect(responseData.name).to.be.eql(pm.collectionVariables.get(\"newName\"));})",
+							"",
+							"    pm.test(\"Updated Gender reflect the PATCH request\", function () {",
+							"    pm.expect(responseData.gender).to.be.eql(pm.collectionVariables.get(\"newGen\"));})",
+							"",
+							"pm.test(\"City reflects previosly set value if not updated\", function () {",
+							"    pm.expect(responseData.city).to.be.eql(pm.collectionVariables.get(\"city\"));})",
+							"",
+							"    pm.test(\"Updated Age reflect the PATCH request\", function () {",
+							"    pm.expect(responseData.age).to.be.eql(pm.collectionVariables.get(\"newAge\"));",
+							"    ",
+							"    })",
+							"",
+							"",
+							""
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				}
+			],
+			"request": {
+				"method": "PATCH",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"id\": \"{{userId}}\",\n    \"name\": \"{{newName}}\",\n    \"age\": {{newAge}},\n    \"gender\": \"{{newGen}}\"\n   \n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "https://em.staging.api.onereach.ai/http/1b3bebb7-e882-4f1e-a74b-ee381bfa69d6/users?id={{userId}}",
+					"protocol": "https",
+					"host": [
+						"em",
+						"staging",
+						"api",
+						"onereach",
+						"ai"
+					],
+					"path": [
+						"http",
+						"1b3bebb7-e882-4f1e-a74b-ee381bfa69d6",
+						"users"
+					],
+					"query": [
+						{
+							"key": "id",
+							"value": "{{userId}}"
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Parcial update of a user record with invalid Name input",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"const responseData = pm.response.json();",
+							"const MIN_SYMBOLS = 6;",
+							"const MAX_SYMBOLS = 20;",
+							"",
+							"pm.test(\"Name length meets Min (6) and Max (20) requirements\", function () {",
+							"const actualName = responseData.name;",
+							"pm.expect(actualName, \"Name is too short (min 6)\").to.have.lengthOf.at.least(MIN_SYMBOLS);",
+							"pm.expect(actualName, \"Name is too long (max 20)\").to.have.lengthOf.at.most(MAX_SYMBOLS);",
+							"});",
+							"",
+							"pm.test(\"Updated Name reflects the PATCH request\", function () {",
+							"    pm.expect(responseData.name).to.be.eql(pm.collectionVariables.get(\"invName\"));})",
+							"",
+							"    pm.test(\"Updated Gender reflects previosly set value if not updated\", function () {",
+							"    pm.expect(responseData.gender).to.be.eql(pm.collectionVariables.get(\"newGen\"));})",
+							"",
+							"pm.test(\"City reflects the PATCH request\", function () {",
+							"    pm.expect(responseData.city).to.be.eql(pm.collectionVariables.get(\"city\"));})",
+							"",
+							"    pm.test(\"Updated Age reflects the PATCH request\", function () {",
+							"    pm.expect(responseData.age).to.be.eql(pm.collectionVariables.get(\"newAge\"));",
+							"    ",
+							"    })",
+							"",
+							"const MAX_RESPONSE_TIME_MS = 300;",
+							"pm.test(`Response SLA check: Response time must be below ${MAX_RESPONSE_TIME_MS}ms`, function () {",
+							"pm.expect(pm.response.responseTime).to.be.below(MAX_RESPONSE_TIME_MS);});",
+							"",
+							"",
+							"",
+							"",
+							""
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				}
+			],
+			"request": {
+				"method": "PATCH",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\"id\": \"{{userId}}\",\n    \"name\": \"{{invName}}\",\n    \"age\": {{newAge}},\n    \"city\": \"{{newCity}}\"\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "https://em.staging.api.onereach.ai/http/1b3bebb7-e882-4f1e-a74b-ee381bfa69d6/users?id={{userId}}",
+					"protocol": "https",
+					"host": [
+						"em",
+						"staging",
+						"api",
+						"onereach",
+						"ai"
+					],
+					"path": [
+						"http",
+						"1b3bebb7-e882-4f1e-a74b-ee381bfa69d6",
+						"users"
+					],
+					"query": [
+						{
+							"key": "id",
+							"value": "{{userId}}"
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Delete existing user record",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 200 OK for successful deletion\", function () {\t\t",
+							"pm.response.to.have.status(200);});",
+							"",
+							"pm.test(\"Response body confirms the deletion\", function () {",
+							"pm.expect(pm.response.text()).to.be.eql(\"User is deleted\");});"
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				}
+			],
+			"request": {
+				"method": "DELETE",
+				"header": [],
+				"url": {
+					"raw": "https://em.staging.api.onereach.ai/http/1b3bebb7-e882-4f1e-a74b-ee381bfa69d6/users?id={{userId}}",
+					"protocol": "https",
+					"host": [
+						"em",
+						"staging",
+						"api",
+						"onereach",
+						"ai"
+					],
+					"path": [
+						"http",
+						"1b3bebb7-e882-4f1e-a74b-ee381bfa69d6",
+						"users"
+					],
+					"query": [
+						{
+							"key": "id",
+							"value": "{{userId}}"
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Delete unexisting user record",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 404 for unsuccessful verefication\", function () {\t\t",
+							"pm.response.to.have.status(404);});",
+							"",
+							"pm.test(\"Response body displays correct message\", function () {",
+							"pm.expect(pm.response.text()).to.be.eql(\"No user found\");});"
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				}
+			],
+			"request": {
+				"method": "DELETE",
+				"header": [],
+				"url": {
+					"raw": "https://em.staging.api.onereach.ai/http/1b3bebb7-e882-4f1e-a74b-ee381bfa69d6/users?id={{unexUser}}",
+					"protocol": "https",
+					"host": [
+						"em",
+						"staging",
+						"api",
+						"onereach",
+						"ai"
+					],
+					"path": [
+						"http",
+						"1b3bebb7-e882-4f1e-a74b-ee381bfa69d6",
+						"users"
+					],
+					"query": [
+						{
+							"key": "id",
+							"value": "{{unexUser}}"
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Find deleted user by ID",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 404 for unsuccessful verefication\", function () {\t\t",
+							"pm.response.to.have.status(404);});",
+							"",
+							"pm.test(\"Response body displays correct message\", function () {",
+							"pm.expect(pm.response.text()).to.be.eql(\"No user found\");});"
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				}
+			],
+			"protocolProfileBehavior": {
+				"disableBodyPruning": true
+			},
+			"request": {
+				"method": "GET",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "https://em.staging.api.onereach.ai/http/1b3bebb7-e882-4f1e-a74b-ee381bfa69d6/users?id={{userId}}",
+					"protocol": "https",
+					"host": [
+						"em",
+						"staging",
+						"api",
+						"onereach",
+						"ai"
+					],
+					"path": [
+						"http",
+						"1b3bebb7-e882-4f1e-a74b-ee381bfa69d6",
+						"users"
+					],
+					"query": [
+						{
+							"key": "id",
+							"value": "{{userId}}"
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "User creation with invalid age input",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 400 for invalid data\", function () {\t\t",
+							"pm.response.to.have.status(400);});",
+							"",
+							"pm.test(\"Response body displays correct message\", function () {",
+							"pm.expect(pm.response.text()).to.be.eql(\"Validation error: age is invalid\");});"
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"name\": \"Gloria\",\n    \"age\": 0,\n    \"gender\": \"female\",\n    \"city\": \"Kyiv\"\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "https://em.staging.api.onereach.ai/http/1b3bebb7-e882-4f1e-a74b-ee381bfa69d6/users",
+					"protocol": "https",
+					"host": [
+						"em",
+						"staging",
+						"api",
+						"onereach",
+						"ai"
+					],
+					"path": [
+						"http",
+						"1b3bebb7-e882-4f1e-a74b-ee381bfa69d6",
+						"users"
+					]
+				}
+			},
+			"response": []
+		}
+	],
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"packages": {},
+				"requests": {},
+				"exec": [
+					""
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"packages": {},
+				"requests": {},
+				"exec": [
+					""
+				]
+			}
+		}
+	],
+	"variable": [
+		{
+			"key": "userId",
+			"value": "d87cecb5-7fb3-4d4c-b117-4f43825040f9"
+		},
+		{
+			"key": "baseUrl",
+			"value": "https://em.staging.api.onereach.ai/http/1b3bebb7-e882-4f1e-a74b-ee381bfa69d6/users"
+		},
+		{
+			"key": "userName",
+			"value": "Gilmore"
+		},
+		{
+			"key": "unexUser",
+			"value": "this-user-doesnt-exist-id"
+		},
+		{
+			"key": "city",
+			"value": "Kyiv"
+		},
+		{
+			"key": "newName",
+			"value": "Gloria"
+		},
+		{
+			"key": "newAge",
+			"value": "100"
+		},
+		{
+			"key": "newGen",
+			"value": "male"
+		},
+		{
+			"key": "newCity",
+			"value": "Lviv"
+		},
+		{
+			"key": "invName",
+			"value": "Bob"
+		}
+	]
+}
